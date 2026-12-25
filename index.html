@@ -22,6 +22,10 @@
   .color { width: 36px; height: 36px; padding: 0; }
   .color.on { outline: 3px solid #a8456b; }
   #msg { margin-top: 10px; }
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 96px; border-radius: 20px; }
+  .mini { display: grid; gap: 3px; background: #ffc9d9; padding: 4px; border-radius: 4px; }
+  .mini i { width: 20px; height: 15px; background: #fff; }
+  [hidden] { display: none !important; }
   canvas { max-width: 240px; width: 100%; box-shadow: 0 8px 24px rgba(255,92,154,.3); margin: 12px auto; display: block; border-radius: 12px; }
   #result { display: none; }
   input { font-family: inherit; font-size: 1rem; color: #ff5c9a; border: 3px solid #ff9ec4; border-radius: 99px; padding: 8px 16px; text-align: center; }
@@ -33,25 +37,29 @@
   <h1>🧸 네컷 부스 💗</h1>
   <p>모양을 고르고 찰칵! 나만의 사진을 만들어요</p>
 
-  <div class="booth">
-    <video id="video" autoplay playsinline muted></video>
-    <div id="count"></div>
+  <div id="step1">
+    <p>① 사진 모양을 골라 주세요</p>
+    <div class="group" id="layouts"></div>
   </div>
 
-  <div class="group">
-    <label for="sec">⏰ 촬영 시간</label>
-    <select id="sec">
-      <option value="3">3초</option>
-      <option value="5" selected>5초</option>
-      <option value="10">10초</option>
-    </select>
+  <div id="step2" hidden>
+    <div class="booth">
+      <video id="video" autoplay playsinline muted></video>
+      <div id="count"></div>
+    </div>
+    <div class="group">
+      <label for="sec">⏰ 촬영 시간</label>
+      <select id="sec">
+        <option value="3">3초</option>
+        <option value="5" selected>5초</option>
+        <option value="10">10초</option>
+      </select>
+    </div>
+    <button class="main" id="start" disabled>💗 촬영 시작</button>
   </div>
 
-  <p>📐 모양</p>
-  <div class="group" id="layouts"></div>
-
-  <button class="main" id="start" disabled>💗 촬영 시작</button>
   <p id="msg">카메라를 허용해 주세요.</p>
+  <canvas id="strip" hidden></canvas>
 
   <div id="result">
     <p>🎨 필터 · 색 · 프레임</p>
@@ -63,8 +71,10 @@
     <p>🧸 스티커</p>
     <div class="group" id="stickers"></div>
     <div class="group" id="sizes"></div>
-    <canvas id="strip"></canvas>
     <button class="main" id="save">⬇️ 사진 저장</button>
+  </div>
+
+  <div class="group"><button id="home" hidden>↩ 처음으로</button>
   </div>
 
 <script>
@@ -100,7 +110,7 @@
       $('video').srcObject = stream;
       $('video').onloadedmetadata = () => {
         $('start').disabled = false;
-        $('msg').textContent = '준비 완료!';
+        $('msg').textContent = '';
       };
     })
     .catch(() => { $('msg').textContent = '카메라를 사용할 수 없어요. 브라우저 설정에서 허용해 주세요.'; });
@@ -121,10 +131,20 @@
     return c;
   }
 
+  // 화면 단계: 1 모양 고르기, 2 촬영, 3 꾸미기
+  function show(step) {
+    $('step1').hidden = step !== 1;
+    $('step2').hidden = step !== 2;
+    $('result').style.display = step === 3 ? 'block' : 'none';
+    $('strip').hidden = step === 1;
+    $('home').hidden = step === 1;
+  }
+
   $('start').onclick = async () => {
     $('start').disabled = true;
-    $('result').style.display = 'none';
+    $('home').disabled = true;
     shots = [];
+    draw();
     const total = layouts[layout].cells.length;
     for (let i = 1; i <= total; i++) {
       $('msg').textContent = i + ' / ' + total;
@@ -134,14 +154,21 @@
       }
       $('count').textContent = '📸';
       shots.push(capture());
+      draw();
       await wait(500);
       $('count').textContent = '';
     }
     $('start').disabled = false;
-    $('start').textContent = '💗 다시 찍기';
-    $('msg').textContent = '필터와 프레임 색을 골라 보세요!';
-    $('result').style.display = 'block';
+    $('home').disabled = false;
+    $('msg').textContent = '② 필터, 프레임, 스티커로 꾸며 보세요!';
+    show(3);
     draw();
+  };
+
+  $('home').onclick = () => {
+    shots = [];
+    $('msg').textContent = '';
+    show(1);
   };
 
   // 칸 위치를 픽셀 좌표로 바꾸기
@@ -183,7 +210,6 @@
   }
 
   function draw() {
-    if (!shots.length) return;
     const { cols, rows, text } = layouts[layout];
     const c = $('strip');
     c.width = PAD + (W + PAD) * cols;
@@ -198,6 +224,10 @@
       if (!shots[i]) {  // 아직 찍지 않은 칸
         x.fillStyle = '#ffffff';
         x.fillRect(p.x, p.y, W, H);
+        x.fillStyle = '#ffc9d9';
+        x.font = '120px sans-serif';
+        x.textAlign = 'center';
+        x.fillText(i + 1, p.x + W / 2, p.y + H / 2 + 40);
         return;
       }
       x.drawImage(shots[i], p.x, p.y);
@@ -222,6 +252,7 @@
       x.fillStyle = '#000000';
       if (sticker === '미니멀') x.fillStyle = '#ffffff';
       positions().forEach((p, i) => {
+        if (!shots[i]) return;
         const pair = stickers[sticker][i % stickers[sticker].length];
         x.fillText(pair[0], p.x + n * .45, p.y + n * .55);
         x.fillText(pair[1], p.x + W - n * .45, p.y + H - n * .5);
@@ -263,9 +294,28 @@
     });
   }
 
-  makeButtons('layouts', layouts, layout, v => {
-    layout = v;
-    if (shots.length && shots.length < layouts[v].cells.length) $('msg').textContent = '6컷은 다시 찍어 주세요!';
+  // 모양 고르기 버튼 (작은 미리보기 그림)
+  Object.entries(layouts).forEach(([name, shape]) => {
+    const b = document.createElement('button');
+    b.className = 'layout';
+    const mini = document.createElement('span');
+    mini.className = 'mini';
+    mini.style.gridTemplateColumns = 'repeat(' + shape.cols + ', 20px)';
+    for (let row = 0; row < shape.rows; row++)
+      for (let col = 0; col < shape.cols; col++) {
+        const cell = document.createElement('i');
+        if (shape.text && shape.text[0] === col && shape.text[1] === row) cell.style.background = '#ff7eb0';
+        mini.appendChild(cell);
+      }
+    b.append(mini, name);
+    b.onclick = () => {
+      layout = name;
+      shots = [];
+      show(2);
+      draw();
+      if (!$('start').disabled) $('msg').textContent = shape.cells.length + '장을 찍어요. 준비되면 시작!';
+    };
+    $('layouts').appendChild(b);
   });
   makeButtons('filters', filters, filter, v => filter = v);
   makeButtons('frames', frames, frame, v => frame = v);
