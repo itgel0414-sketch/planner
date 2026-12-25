@@ -6,41 +6,62 @@
 <title>네컷 부스</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Jua", sans-serif; color: #a8456b; text-align: center; padding: 20px 16px; min-height: 100vh;
-         background-color: #ffe4ef; background-image: radial-gradient(#fff 4px, transparent 5px); background-size: 32px 32px; }
-  h1 { font-size: 2.2rem; color: #ff5c9a; text-shadow: 3px 3px 0 #fff; }
-  .booth { max-width: 480px; margin: 24px auto 16px; position: relative; background: #fff; padding: 12px; border-radius: 32px; border: 4px dashed #ff9ec4; }
-  .booth::before { content: "🎀"; position: absolute; z-index: 1; top: -22px; left: -8px; font-size: 2.6rem; transform: rotate(-20deg); }
-  video { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #ffd1e3; border-radius: 22px; transform: scaleX(-1); }
-  #count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 6rem; color: #fff; text-shadow: 0 3px 12px #ff5c9a; pointer-events: none; }
-  .group { margin: 12px 0; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  button { font-family: inherit; font-size: 1rem; border: 3px solid #ff9ec4; background: #fff; color: #ff5c9a; border-radius: 99px; padding: 10px 20px; cursor: pointer; box-shadow: 0 4px 0 #ffb8d4; }
-  button.on, button.main { background: #ff7eb0; color: #fff; }
-  button:active { transform: translateY(3px); box-shadow: none; }
-  button:disabled { opacity: .5; }
-  .color { width: 36px; height: 36px; padding: 0; }
-  .color.on { outline: 3px solid #a8456b; }
-  #msg { margin-top: 10px; }
-  .layout { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 96px; border-radius: 20px; }
-  .mini { display: grid; gap: 3px; background: #ffc9d9; padding: 4px; border-radius: 4px; }
-  .mini i { width: 20px; height: 15px; background: #fff; }
-  [hidden] { display: none !important; }
-  canvas { max-width: 240px; width: 100%; box-shadow: 0 8px 24px rgba(255,92,154,.3); margin: 12px auto; display: block; border-radius: 12px; }
-  #result { display: none; }
-  input { font-family: inherit; font-size: 1rem; color: #ff5c9a; border: 3px solid #ff9ec4; border-radius: 99px; padding: 8px 16px; text-align: center; }
-  .group { align-items: center; }
-  select { font-family: inherit; font-size: 1rem; color: #ff5c9a; border: 3px solid #ff9ec4; border-radius: 99px; padding: 6px 14px; background: #fff; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Jua&display=swap');
+:root{--accent:#e96d9d;--accent-dark:#b94d79;--soft:#ffe6f0;--panel:rgba(255,255,255,.82);--line:#f5b5ce;--ink:#78475c;--shadow:0 18px 50px rgba(190,91,132,.13);--page:#fff4f8}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'DM Sans','Jua',sans-serif;color:var(--ink);text-align:center;padding:34px 18px 60px;min-height:100vh;background:radial-gradient(circle at 12% 12%,rgba(255,255,255,.95) 0 2px,transparent 3px),radial-gradient(circle at 85% 30%,rgba(255,255,255,.8) 0 2px,transparent 3px),linear-gradient(145deg,var(--page),#fff 55%,var(--soft));background-size:28px 28px,36px 36px,auto;transition:background .35s,color .35s}
+body[data-theme="minimal"]{--accent:#8f9a8c;--accent-dark:#5f6c60;--soft:#e9eee7;--panel:rgba(255,255,255,.9);--line:#d7dfd3;--ink:#505b50;--shadow:0 18px 50px rgba(65,78,65,.10);--page:#f3f3ed;background:linear-gradient(145deg,#eeeee7,#fff 60%,#e8ece5)}
+body[data-theme="y2k"]{--accent:#778fe8;--accent-dark:#596cc1;--soft:#e4eaff;--panel:rgba(255,255,255,.84);--line:#aabaff;--ink:#4b5688;--shadow:0 18px 50px rgba(85,105,190,.16);--page:#edf1ff;background:radial-gradient(circle at 15% 20%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#e6eaff,#fff 48%,#fce9fa);background-size:30px 30px,auto}
+main{max-width:900px;margin:0 auto}
+h1{font-family:'Jua',sans-serif;font-size:clamp(2rem,5vw,3rem);letter-spacing:-1px;color:var(--accent-dark);margin:8px 0 7px;text-shadow:0 3px 0 rgba(255,255,255,.9)}
+.subtitle{color:var(--ink);opacity:.72;font-size:.98rem;margin-bottom:26px}
+.section-card{background:var(--panel);border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:24px;margin:18px auto;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.section-title{font-family:'Jua',sans-serif;font-size:1.12rem;color:var(--accent-dark);margin:0 0 15px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
+.theme-choice{border:2px solid var(--line);border-radius:20px;padding:12px 10px;background:rgba(255,255,255,.72);color:var(--ink);box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;transition:.2s}
+.theme-choice:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.theme-choice.on{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+.theme-preview{height:76px;width:100%;max-width:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;overflow:hidden}
+.theme-preview i{display:block;width:27%;height:52px;border-radius:6px;border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 8px #0001}
+.theme-preview.pink{background:linear-gradient(135deg,#ffd8e7,#fff0f6)}.theme-preview.pink i{background:linear-gradient(145deg,#fff,#f6a9c7)}
+.theme-preview.minimal{background:linear-gradient(135deg,#e9e9df,#fff)}.theme-preview.minimal i{background:linear-gradient(145deg,#fff,#cdd5c8)}
+.theme-preview.y2k{background:linear-gradient(135deg,#cbd7ff,#f8dfff)}.theme-preview.y2k i{background:linear-gradient(145deg,#fff,#9bb4ff)}
+.theme-choice strong{font-family:'Jua',sans-serif;font-size:1rem}.theme-choice small{font-size:.72rem;opacity:.7;font-weight:500}
+.group{margin:12px 0;display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:600 .92rem 'DM Sans','Jua',sans-serif;border:1.5px solid var(--line);background:rgba(255,255,255,.86);color:var(--accent-dark);border-radius:999px;padding:10px 17px;cursor:pointer;box-shadow:0 4px 12px rgba(80,40,60,.06);transition:transform .18s,box-shadow .18s,background .18s,border-color .18s}
+button:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(80,40,60,.10)}button:active{transform:translateY(0)}button.on,button.main{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#step1>p,#step2 label,#result>p{font-family:'Jua',sans-serif;color:var(--accent-dark);font-size:1.04rem;margin:8px 0 12px}
+.layout{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:96px;border-radius:18px;padding:13px 15px}.mini{display:grid;gap:3px;background:var(--soft);padding:5px;border-radius:6px}.mini i{width:20px;height:15px;background:#fff;border-radius:2px}
+.booth{max-width:510px;margin:10px auto 18px;position:relative;background:var(--panel);padding:12px;border-radius:27px;border:1px solid var(--line);box-shadow:var(--shadow)}.booth:before{content:'✦';position:absolute;z-index:1;top:-17px;right:22px;font-size:1.8rem;color:var(--accent)}
+video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft);border-radius:18px;transform:scaleX(-1)}#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:6rem;color:white;text-shadow:0 3px 18px var(--accent);pointer-events:none}
+select,input{font:500 .95rem 'DM Sans','Jua',sans-serif;color:var(--accent-dark);border:1.5px solid var(--line);border-radius:999px;padding:10px 15px;text-align:center;background:#fff;outline:none}input{min-width:min(260px,90%)}select:focus,input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#msg{margin:14px auto;color:var(--ink);opacity:.75;font-size:.9rem;min-height:1.3em}
+#result{max-width:900px;margin:20px auto;padding:24px;background:var(--panel);border:1px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+#result>p{margin:16px 0 8px}#result .group{margin:10px 0 18px}
+.color{width:38px;height:38px;padding:0;border:3px solid white;outline:1px solid var(--line);box-shadow:0 3px 10px #0001}.color.on{outline:3px solid var(--accent)}
+canvas{max-width:260px;width:100%;box-shadow:var(--shadow);margin:16px auto;display:block;border-radius:12px;cursor:pointer}
+#home{margin-top:8px}
+@media(max-width:560px){body{padding:24px 12px 40px}.section-card,#result{padding:17px;border-radius:22px}.theme-grid{gap:7px}.theme-choice{padding:9px 5px;border-radius:15px}.theme-preview{height:58px;padding:5px}.theme-preview i{height:42px}.theme-choice strong{font-size:.85rem}.theme-choice small{font-size:.64rem}button{padding:9px 13px;font-size:.86rem}}
 </style>
 </head>
 <body>
-  <h1>🧸 네컷 부스 💗</h1>
-  <p>모양을 고르고 찰칵! 나만의 사진을 만들어요</p>
+  <main>
+  <h1>네컷 부스 <span aria-hidden="true">♡</span></h1>
+  <p class="subtitle">나만의 무드로 꾸미는 작은 포토 스튜디오</p>
 
-  <div id="step1">
-    <p>① 사진 모양을 골라 주세요</p>
+  <section class="section-card" aria-label="디자인 선택">
+    <p class="section-title">✦ 먼저 포토부스 무드를 골라 주세요 ✦</p>
+    <div class="theme-grid" id="themes">
+      <button type="button" class="theme-choice on" data-theme-choice="pink"><span class="theme-preview pink"><i></i><i></i><i></i></span><strong>Pink Kawaii</strong><small>Lovely · Ribbon · Heart</small></button>
+      <button type="button" class="theme-choice" data-theme-choice="minimal"><span class="theme-preview minimal"><i></i><i></i><i></i></span><strong>Minimal Chic</strong><small>Clean · Soft · Classic</small></button>
+      <button type="button" class="theme-choice" data-theme-choice="y2k"><span class="theme-preview y2k"><i></i><i></i><i></i></span><strong>Retro Y2K</strong><small>Digital · Pop · Sparkle</small></button>
+    </div>
+  </section>
+
+  <section id="step1" class="section-card">
+    <p class="section-title">① 사진 프레임 모양을 골라 주세요</p>
     <div class="group" id="layouts"></div>
-  </div>
+  </section>
 
   <div id="step2" hidden>
     <div class="booth">
@@ -76,6 +97,7 @@
 
   <div class="group"><button id="home" hidden>↩ 처음으로</button>
   </div>
+  </main>
 
 <script>
   const $ = id => document.getElementById(id);
@@ -88,7 +110,6 @@
     '세로': { cols: 1, rows: 4, cells: [[0,0],[0,1],[0,2],[0,3]] },
     '2×2': { cols: 2, rows: 2, cells: [[0,0],[1,0],[0,1],[1,1]] },
     '가로': { cols: 4, rows: 1, cells: [[0,0],[1,0],[2,0],[3,0]] },
-    '3컷+글': { cols: 2, rows: 2, cells: [[0,0],[0,1],[1,1]], text: [1,0] },
     '6컷': { cols: 2, rows: 3, cells: [[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]] }
   };
   // 스티커: 사진마다 [왼쪽 위, 오른쪽 아래]
@@ -101,9 +122,29 @@
     '파티': [['🎉', '🎈'], ['🥳', '🎂'], ['👑', '✨'], ['🎁', '🌟']]
   };
   const sizes = { '작게': 40, '보통': 64, '크게': 100 };
+  const filters = {
+    '원본': (r,g,b) => [r,g,b],
+    '밝게': (r,g,b) => [Math.min(255,r*1.12+8),Math.min(255,g*1.12+8),Math.min(255,b*1.12+8)],
+    '따뜻하게': (r,g,b) => [Math.min(255,r*1.08+10),g*1.02,b*.92],
+    '차분하게': (r,g,b) => [r*.94+8,g*.96+8,b*1.04+8],
+    '흑백': (r,g,b) => { const v=.299*r+.587*g+.114*b; return [v,v,v]; }
+  };
 
   // 프레임 디자인: 사진 둘레에 그릴 무늬 ('' 는 무늬 없음)
   const frames = { '기본': '', '하트': '💗', '꽃': '🌸', '별': '⭐', '리본': '🎀', '체크': '', '필름': '' };
+
+  // 디자인 테마 선택: 촬영 및 꾸미기 기능은 그대로 유지
+  const themeColors = { pink: '#ffc9d9', minimal: '#e8e8df', y2k: '#c9d9ff' };
+  document.querySelectorAll('[data-theme-choice]').forEach(button => {
+    button.addEventListener('click', () => {
+      const theme = button.dataset.themeChoice;
+      document.body.dataset.theme = theme;
+      document.querySelectorAll('[data-theme-choice]').forEach(item => item.classList.toggle('on', item === button));
+      color = themeColors[theme];
+      [...$('colors').children].forEach(item => item.classList.toggle('on', item.getAttribute('aria-label') === '프레임 ' + color));
+      draw();
+    });
+  });
 
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
     .then(stream => {
@@ -121,15 +162,17 @@
   function capture() {
     const v = $('video');
     const c = document.createElement('canvas');
-    c.width = W; c.height = H;
+    c.width = W * 2; c.height = H * 2;
     const sw = Math.min(v.videoWidth, v.videoHeight * 4 / 3);
     const sh = sw * 3 / 4;
     const x = c.getContext('2d');
-    x.translate(W, 0);
+    x.translate(W * 2, 0);
     x.scale(-1, 1);
-    x.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, W, H);
+    x.drawImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, W * 2, H * 2);
     return c;
   }
+
+  const RETAKE_TIP = '마음에 안 드는 사진은 눌러서 다시 찍어요!';
 
   // 화면 단계: 1 모양 고르기, 2 촬영, 3 꾸미기
   function show(step) {
@@ -160,9 +203,38 @@
     }
     $('start').disabled = false;
     $('home').disabled = false;
-    $('msg').textContent = '② 필터, 프레임, 스티커로 꾸며 보세요!';
+    $('msg').textContent = RETAKE_TIP;
     show(3);
     draw();
+  };
+
+  // 사진을 누르면 그 컷만 다시 찍기
+  $('strip').onclick = async e => {
+    if ($('result').style.display !== 'block') return;
+    const c = $('strip'), box = c.getBoundingClientRect();
+    const px = (e.clientX - box.left) * c.width / box.width;
+    const py = (e.clientY - box.top) * c.height / box.height;
+    const i = positions().findIndex(p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h);
+    if (i < 0 || !confirm((i + 1) + '번 사진을 다시 찍을까요?')) return;
+
+    show(2);
+    $('start').hidden = true;
+    $('home').disabled = true;
+    $('msg').textContent = (i + 1) + '번 사진 다시 찍기';
+    $('video').scrollIntoView();
+    for (let n = Number($('sec').value); n > 0; n--) {
+      $('count').textContent = n;
+      await wait(1000);
+    }
+    $('count').textContent = '📸';
+    shots[i] = capture();
+    await wait(500);
+    $('count').textContent = '';
+    $('start').hidden = false;
+    $('home').disabled = false;
+    show(3);
+    draw();
+    $('msg').textContent = RETAKE_TIP;
   };
 
   $('home').onclick = () => {
@@ -171,9 +243,9 @@
     show(1);
   };
 
-  // 칸 위치를 픽셀 좌표로 바꾸기
-  const place = ([col, row]) => ({ x: PAD + col * (W + PAD), y: PAD + row * (H + PAD) });
-  const positions = () => layouts[layout].cells.map(place);
+  // 각 사진 칸의 위치와 크기
+  const positions = () => layouts[layout].cells.map(([col, row]) =>
+    ({ x: PAD + col * (W + PAD), y: PAD + row * (H + PAD), w: W, h: H }));
 
   // 사진 뒤에 프레임 무늬 그리기
   function drawPattern(x, c) {
@@ -196,13 +268,13 @@
       x.textBaseline = 'middle';
       x.fillStyle = '#000000';
       positions().forEach(p => {
-        for (let px = 0; px <= W; px += 50) {
+        for (let px = 0; px <= p.w; px += 50) {
           x.fillText(frames[frame], p.x + px, p.y - 15);
-          x.fillText(frames[frame], p.x + px, p.y + H + 15);
+          x.fillText(frames[frame], p.x + px, p.y + p.h + 15);
         }
-        for (let py = 35; py < H; py += 50) {
+        for (let py = 35; py < p.h; py += 50) {
           x.fillText(frames[frame], p.x - 15, p.y + py);
-          x.fillText(frames[frame], p.x + W + 15, p.y + py);
+          x.fillText(frames[frame], p.x + p.w + 15, p.y + py);
         }
       });
       x.textBaseline = 'alphabetic';
@@ -210,30 +282,31 @@
   }
 
   function draw() {
-    const { cols, rows, text } = layouts[layout];
+    const { cols } = layouts[layout];
+    const cells = positions();
     const c = $('strip');
     c.width = PAD + (W + PAD) * cols;
-    c.height = PAD + (H + PAD) * rows + (text ? 0 : 80);
+    c.height = Math.max(...cells.map(p => p.y + p.h)) + PAD + 80;
     c.style.maxWidth = cols === 1 ? '240px' : cols === 2 ? '440px' : '100%';
     const x = c.getContext('2d');
     x.fillStyle = color;
     x.fillRect(0, 0, c.width, c.height);
     drawPattern(x, c);
 
-    positions().forEach((p, i) => {
+    cells.forEach((p, i) => {
       if (!shots[i]) {  // 아직 찍지 않은 칸
         x.fillStyle = '#ffffff';
-        x.fillRect(p.x, p.y, W, H);
+        x.fillRect(p.x, p.y, p.w, p.h);
         x.fillStyle = '#ffc9d9';
         x.font = '120px sans-serif';
         x.textAlign = 'center';
-        x.fillText(i + 1, p.x + W / 2, p.y + H / 2 + 40);
+        x.fillText(i + 1, p.x + p.w / 2, p.y + p.h / 2 + 40);
         return;
       }
-      x.drawImage(shots[i], p.x, p.y);
+      x.drawImage(shots[i], p.x, p.y, p.w, p.h);
       const f = filters[filter];
       if (f) {
-        const img = x.getImageData(p.x, p.y, W, H);
+        const img = x.getImageData(p.x, p.y, p.w, p.h);
         const d = img.data;
         for (let k = 0; k < d.length; k += 4) {
           const [r, g, b] = f(d[k], d[k + 1], d[k + 2]);
@@ -255,7 +328,7 @@
         if (!shots[i]) return;
         const pair = stickers[sticker][i % stickers[sticker].length];
         x.fillText(pair[0], p.x + n * .45, p.y + n * .55);
-        x.fillText(pair[1], p.x + W - n * .45, p.y + H - n * .5);
+        x.fillText(pair[1], p.x + p.w - n * .45, p.y + p.h - n * .5);
       });
     }
     x.textBaseline = 'alphabetic';
@@ -264,16 +337,8 @@
     x.fillStyle = color === '#222222' ? '#ffffff' : '#a8456b';
     const title = $('title').value.trim() || '네컷 부스';
     const date = new Date().toLocaleDateString('ko-KR');
-    if (text) {
-      const p = place(text);
-      x.font = '64px Jua, sans-serif';
-      x.fillText(title, p.x + W / 2, p.y + H / 2 - 10, W - 40);
-      x.font = '32px Jua, sans-serif';
-      x.fillText(date, p.x + W / 2, p.y + H / 2 + 50);
-    } else {
-      x.font = '34px Jua, sans-serif';
-      x.fillText('♡ ' + title + ' ♡ ' + date, c.width / 2, c.height - 35, c.width - 60);
-    }
+    x.font = '34px Jua, sans-serif';
+    x.fillText('♡ ' + title + ' ♡ ' + date, c.width / 2, c.height - 35, c.width - 60);
   }
 
   $('title').oninput = draw;
@@ -304,7 +369,6 @@
     for (let row = 0; row < shape.rows; row++)
       for (let col = 0; col < shape.cols; col++) {
         const cell = document.createElement('i');
-        if (shape.text && shape.text[0] === col && shape.text[1] === row) cell.style.background = '#ff7eb0';
         mini.appendChild(cell);
       }
     b.append(mini, name);
